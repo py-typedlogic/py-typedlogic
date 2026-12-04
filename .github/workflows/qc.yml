@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # problog's bundled dsharp segfaults on ubuntu-26.04 (now ubuntu-latest)
     strategy:
       fail-fast: false
       matrix:
