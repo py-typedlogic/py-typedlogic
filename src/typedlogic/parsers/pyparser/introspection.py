@@ -247,6 +247,10 @@ def introspect_attributes(cls: Type) -> dict[str, Any]:
     if fields(cls):
 
         def _field_type_name(f: Field) -> str:
+            # Python 3.14 names Optional[X] "Union"; keep the pre-3.14 name.
+            args = typing.get_args(f.type)
+            if typing.get_origin(f.type) is typing.Union and len(args) == 2 and type(None) in args:
+                return "Optional"
             if not hasattr(f.type, "__name__"):
                 raise ValueError(f"Cannot introspect field type for: {f.type} field: {f} in {cls}")
             return f.type.__name__
