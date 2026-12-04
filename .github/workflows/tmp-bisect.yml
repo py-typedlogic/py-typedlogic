@@ -1,0 +1,29 @@
+name: tmp bisect
+on:
+  pull_request:
+    branches: [ main ]
+jobs:
+  bisect:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - "none"
+          - "isolated"
+          - "numpy==2.2.3 pandas==2.2.3 pandera==0.23.1"
+          - "pydantic==2.10.6 pydantic-core==2.27.2 typing-extensions==4.12.2"
+          - "rdflib==7.1.3 py-horned-owl==1.2.0 clingo==5.7.1 lxml==5.3.1"
+          - "aiohttp==3.11.13 yarl==1.18.3 aiosignal==1.3.2 jiter==0.9.0 pyyaml==6.0.2 pyzmq==26.2.1 cffi==1.17.1 markupsafe==3.0.2 pillow==11.1.0 rpds-py==0.23.1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked --all-extras --dev
+      - if: matrix.group != 'none' && matrix.group != 'isolated'
+        run: uv pip install ${{ matrix.group }}
+      - if: matrix.group == 'isolated'
+        run: uv run --no-sync pytest -p no:warnings -q tests/test_integrations/problog/test_problog.py
+      - if: matrix.group != 'isolated'
+        run: uv run --no-sync pytest -p no:warnings -q tests/
