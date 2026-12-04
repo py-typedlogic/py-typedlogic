@@ -33,7 +33,7 @@ def test_predicate():
     assert hash(p) != hash(Person("Bob", 42))
     assert hash(p) != hash(Person("Alice", 43))
     assert hash(p) != hash(Person("Bob", 43))
-    assert p.__annotations__ == {"name": str, "age": int}
+    assert type(p).__annotations__ == {"name": str, "age": int}
     assert isinstance(p, FactMixin)
     with pytest.raises(FrozenInstanceError):
         p.age = 43
